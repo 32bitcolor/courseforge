@@ -13,6 +13,8 @@ order: 61
 
 **It says the account is suspended.** An owner suspended it. Ask them to reactivate it.
 
+**There's no password box, only "Sign in with JumpCloud" (or SSO).** Your organisation signs people in with single sign-on, and may allow passwords for owners only. Use the SSO button. Owners can still use a password: select **Sign in with a password** under the button.
+
 **I keep getting signed out.** Your organisation may sign people out after a period of inactivity, or after a number of days. Changing your password also signs out your other browsers.
 
 ## Editing
@@ -44,6 +46,8 @@ See [Export to your LMS → Troubleshooting](/help/lms-packages#troubleshooting)
 ## AI assistants
 
 **My assistant says it can't connect.** Check that AI access is on (**Admin → Settings**), that your connection wasn't revoked (**AI connections**), and that your account is active.
+
+**JumpCloud says "This tool isn't allowed".** You're connecting through your company's AI gateway, and your AI client isn't turned on there. An admin turns it on in JumpCloud under **Access → AI Gateway → Authorized Clients** (see [Setting up JumpCloud](/help/jumpcloud)).
 
 **The assistant can't change anything.** Viewers' assistants are read-only, and locked brand kits can't be changed by anyone but owners.
 

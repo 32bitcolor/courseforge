@@ -62,6 +62,9 @@ An MCP gateway puts CourseForge's AI tools behind your identity provider: people
    - **Name** CourseForge, and a short **Prefix** such as `cf`.
    - **URL**: the *MCP server URL* from Admin → AI access (`https://<your CourseForge>/mcp`).
    - **MCP authentication method**: *OAuth*, with the client ID and secret in **Advanced fields**.
-3. People see CourseForge among their servers in the gateway. The first time they use it, they sign in to CourseForge (with SSO) and approve the connection.
+3. In **Access → AI Gateway → Authorized Clients**, turn on the AI clients people will use (for example **Claude Web / Desktop** or **Claude Code**) and **Save changes**. All clients start off, and JumpCloud refuses sign-ins from the rest with *This tool isn't allowed*.
+4. People connect their AI client to the gateway URL (`https://ai.jumpcloud.com/mcp`; `ai.eu.jumpcloud.com` or `ai.in.jumpcloud.com` for the EU or India) and see CourseForge among their servers. The first time they use it, they sign in to CourseForge (with SSO) and approve the connection.
+
+For the JumpCloud screens field by field, and how to connect Claude or Claude Code to the gateway, see [Setting up JumpCloud](/help/jumpcloud).
 
 CourseForge's MCP server uses Streamable HTTP and accepts MCP protocol versions 2025-06-18 and 2025-03-26 (and newer). Its OAuth server publishes its metadata (RFC 8414, and RFC 9728 for the MCP resource), allows dynamic client registration, and requires PKCE for clients without a secret. To remove a gateway, use **Remove** next to it in Admin → AI access: everyone connected through it is disconnected.

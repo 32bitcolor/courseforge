@@ -48,6 +48,10 @@ You'll be asked to sign in to CourseForge and approve access. The assistant then
 
 Other MCP clients connect the same way: the URL with browser sign-in (OAuth), or with an `Authorization: Bearer` header.
 
+## Connect through your company's AI gateway
+
+If your organisation uses an MCP gateway such as JumpCloud's AI Gateway, connect your assistant to the **gateway's URL** (for JumpCloud, `https://ai.jumpcloud.com/mcp`), not to CourseForge's. You sign in with your company account, and CourseForge appears among the gateway's servers with its tool names prefixed (for example `cf`). The assistant still acts as you, with your role. If you see *This tool isn't allowed*, ask your admin to turn your AI client on in the gateway. Admins: see [Setting up JumpCloud](/help/jumpcloud).
+
 ## What assistants can do
 
 - **Build**: create courses and microlearning, outline them, and add, edit, move, duplicate and delete lessons and blocks, including several blocks at once. Start lessons from templates; insert, save and delete block templates; build scenarios with a cast and variables, and custom canvases.

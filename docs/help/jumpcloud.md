@@ -120,7 +120,25 @@ JumpCloud's AI Gateway lets people use CourseForge's AI tools (from Claude, Chat
 
 4. Select **Create**. The server is listed with connection type *OAuth* and application *CourseForge*.
 
-People in the app's user groups then point their AI client at `https://ai.jumpcloud.com/mcp`. The first time they use CourseForge, they sign in and approve the connection. Each connection appears in **Admin → AI access**, where you can revoke it. **Remove** next to the gateway client disconnects everyone who uses it.
+5. Go to **Access → AI Gateway → Authorized Clients** and turn on each AI client people will use, for example **Claude Web / Desktop** for claude.ai and the Claude desktop app, or both **Claude Code** entries for Claude Code. Select **Save changes**. Every client starts switched off, and JumpCloud turns away sign-ins from any client that isn't on. If a client isn't listed, use **Add client** and enter its callback URL.
+
+### Connect an AI client to the gateway
+
+People in the app's user groups connect their AI client to the gateway, not to CourseForge directly. The gateway URL is the same for every server in your organisation:
+
+| JumpCloud region | Gateway URL |
+| --- | --- |
+| US | `https://ai.jumpcloud.com/mcp` |
+| EU | `https://ai.eu.jumpcloud.com/mcp` |
+| India | `https://ai.in.jumpcloud.com/mcp` |
+
+- **Claude (claude.ai or the desktop app):** go to **Settings → Connectors → Add custom connector**, name it (for example *JumpCloud AI Gateway*), paste the gateway URL and select **Add**, then **Connect**.
+- **Claude Code:** run `claude mcp add --transport http --scope user jumpcloud-gateway https://ai.jumpcloud.com/mcp`, then type `/mcp` in Claude Code, choose **jumpcloud-gateway** and **Authenticate**.
+- **Other clients:** add the gateway URL as a remote MCP server with OAuth sign-in.
+
+They sign in with JumpCloud. The first time they use CourseForge, they also sign in to CourseForge and approve the connection. CourseForge's tools then appear with the server's prefix (`cf`). To check it works, ask the assistant something like *"List my recently edited CourseForge courses."* The call shows on the gateway's **Dashboard** and **Activity Log** in JumpCloud.
+
+Each connection appears in **Admin → AI access**, where you can revoke it. **Remove** next to the gateway client disconnects everyone who uses it.
 
 ## Troubleshooting
 
@@ -131,6 +149,9 @@ People in the app's user groups then point their AI client at `https://ai.jumpcl
 | *Activate provisioning failed… rejected the request as invalid* | The Provisioning fields were lost; fill them in again and activate (step 4). |
 | Test Connection fails with 401 | The token is wrong or was replaced. Make a new one in CourseForge and paste it again. |
 | Sign-in says the client is invalid | **Client authentication** in CourseForge must match JumpCloud's **Client Authentication Type** (Client Secret POST), and the secret must be the one from the *Application Activated* box. |
+| *This tool isn't allowed* (with a *Requested Redirect URL*) after signing in to JumpCloud | That AI client is off in **Access → AI Gateway → Authorized Clients**. Turn it on, select **Save changes**, and connect again (step 5 of AI Gateway). |
+| The gateway connects but CourseForge isn't among the servers | The person isn't in one of the CourseForge app's user groups, or the server wasn't added to that app. |
+| Signing in to CourseForge through the gateway fails | Check the gateway client in **Admin → AI access**: the callback must match your JumpCloud region, and the client ID and secret in the JumpCloud server must be the ones shown when you added it. |
 | Someone signs in but has the wrong role | Check **Include Group Attribute** is on and named `groups`, and the group names under **Roles from groups** match JumpCloud's exactly. |
 
 Every sign-in, failed sign-in, provisioning change and token change is recorded in **Admin → Audit log**.
