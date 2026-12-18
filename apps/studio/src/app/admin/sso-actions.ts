@@ -12,7 +12,7 @@ import { encrypt } from "@/lib/reviews";
 import { newScimToken, syncRoles } from "@/lib/scim";
 import { discover } from "@/lib/sso";
 
-export type SsoState = { error?: string; saved?: boolean; token?: string; client?: { id: string; secret: string; name: string } } | undefined;
+export type SsoState = { error?: string; saved?: boolean; token?: string; replaced?: boolean; client?: { id: string; secret: string; name: string } } | undefined;
 
 const ROLES: Role[] = ["OWNER", "EDITOR", "VIEWER"];
 const groupsList = (v: FormDataEntryValue | null) => [...new Set(String(v ?? "").split(/[\n,]/).map((s) => s.trim()).filter(Boolean))].slice(0, 50).map((s) => s.slice(0, 200));
@@ -62,10 +62,11 @@ export async function saveSsoAction(_: SsoState, form: FormData): Promise<SsoSta
 
 export async function createScimTokenAction(): Promise<SsoState> {
   const user = await requireOwner();
+  const replaced = Boolean((await orgSettings()).scimTokenHash);
   const token = await newScimToken();
   await audit(user, "scim.token-created", { type: "settings", label: "SCIM provisioning" });
   revalidatePath("/admin/sso");
-  return { token };
+  return { token, replaced };
 }
 
 export async function revokeScimTokenAction() {
