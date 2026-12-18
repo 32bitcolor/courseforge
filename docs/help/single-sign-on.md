@@ -5,7 +5,7 @@ section: Administration
 order: 52
 ---
 
-Owners set this up in **Admin → Single sign-on**. CourseForge speaks the standards, so any provider works: OpenID Connect for sign-in, SCIM 2.0 for provisioning, and OAuth 2.1 for AI clients. The steps below use **JumpCloud**; other providers have the same fields under other names.
+Owners set this up in **Admin → Single sign-on**. CourseForge speaks the standards, so any provider works: OpenID Connect for sign-in, SCIM 2.0 for provisioning, and OAuth 2.1 for AI clients. The steps below use **JumpCloud**; other providers have the same fields under other names. For a click-by-click JumpCloud walkthrough, see [Setting up JumpCloud](/help/jumpcloud).
 
 ## Sign-in with OpenID Connect
 
@@ -14,7 +14,7 @@ Owners set this up in **Admin → Single sign-on**. CourseForge speaks the stand
    - **Redirect URIs**: the *Redirect URI* from Admin → Single sign-on (`https://<your CourseForge>/auth/sso/callback`).
    - **Client Authentication Type**: *Client Secret Post*.
    - **Login URL**: the *Login URL (app tile)* (`https://<your CourseForge>/auth/sso/start`). With it, the app's tile in the JumpCloud User Portal signs people straight in.
-   - Under **Attribute Mapping**, keep *email* and *profile*. To set roles from groups, turn on **Include group attribute** and keep its name `groups`.
+   - Under **Attribute Mapping**, keep *email* and *profile*. To set roles from groups, turn on **Include Group Attribute** and change its name from `memberOf` to `groups`.
 3. Save, and copy the **Client ID** and **Client Secret** JumpCloud shows once.
 4. On the app's **User Groups** tab, pick who may use CourseForge.
 5. In CourseForge, fill in **Issuer URL** `https://oauth.id.jumpcloud.com/`, the client ID and secret, tick **Single sign-on is on**, and **Save**. CourseForge checks the provider answers before saving.
@@ -35,10 +35,10 @@ List provider group names under **Owners**, **Editors** and **Viewers**, one per
 With SCIM, JumpCloud creates accounts before people first sign in, keeps names and emails up to date, and suspends people you remove or deactivate (they're signed out straight away; their courses stay).
 
 1. In Admin → Single sign-on, select **Make a SCIM token** and copy it (it's shown once; making a new one replaces it).
-2. In the JumpCloud app, open **Identity Management**, choose **SCIM 2.0**, and enter:
+2. In the JumpCloud app, open the **Provisioning** tab, choose **SCIM API** and **SCIM 2.0**, and enter:
    - **Base URL**: the *Base URL* shown (`https://<your CourseForge>/scim/v2`)
    - **Token Key**: the token, as a Bearer token
-3. **Test Connection**, then **Activate**. Optionally turn on **Group Management** so the app's groups (and their members) are pushed too: that's what the role mapping uses.
+3. **Test Connection**, then fill in the test user and test group JumpCloud asks for, and **Activate**. Keep **Group Management** on so the app's groups (and their members) are pushed too: that's what the role mapping uses.
 
 What CourseForge does with each request:
 
