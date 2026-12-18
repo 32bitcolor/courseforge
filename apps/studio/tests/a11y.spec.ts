@@ -107,8 +107,11 @@ test("settings pages and an editor with every block type have no violations", as
   const types = ["Text", "Statement", "Note", "Quote", "List", "Image", "Gallery", "Stats", "Video", "Accordion", "Tabs", "Flashcards", "Process", "Button", "Knowledge check", "Divider", "Table", "Audio", "Embed", "Attachment", "Code snippet", "Labeled graphic", "Sorting activity", "Scenario", "Chart", "Code block", "Math", "Continue"];
   for (const [i, t] of types.entries()) {
     await page.click(".ed-inserter--always button");
-    await page.fill('[aria-label="Search blocks"]', t);
-    await page.keyboard.press("Enter");
+    await page.getByRole("textbox", { name: "Search blocks" }).last().fill(t); // the picker just opened (a closing one can linger)
+    // Click the block named exactly this: the first match isn't always it (Cards' description mentions "process"), and
+    // clicking doesn't depend on a key press landing after the search has narrowed (it can arrive early on a busy machine).
+    const name = new RegExp(`^${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`);
+    await page.getByRole("listbox", { name: "Blocks" }).last().getByRole("option", { name }).first().click();
     await expect(page.locator(".ed-block")).toHaveCount(i + 2); // some blocks load their code lazily
   }
   await expect(page.locator(".ed-block")).toHaveCount(types.length + 1);
