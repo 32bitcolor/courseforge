@@ -27,7 +27,8 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
   if (!client) return <Problem message="This app isn’t registered with CourseForge. Try connecting again from the app." />;
   if (!q.redirect_uri || !client.redirectUris.includes(q.redirect_uri)) return <Problem message="The app’s return address doesn’t match its registration." />;
   if (q.response_type !== "code") return <Problem message="Unsupported response_type (expected “code”)." />;
-  if (!q.code_challenge || q.code_challenge_method !== "S256") return <Problem message="This app must use PKCE (S256)." />;
+  // PKCE (S256) is required of public clients; clients with a secret (an MCP gateway an owner added) may skip it.
+  if (q.code_challenge ? q.code_challenge_method !== "S256" : !client.secretHash) return <Problem message="This app must use PKCE (S256)." />;
 
   const user = await currentUser();
   if (!user) {

@@ -164,7 +164,7 @@ await owner.waitForTimeout(500);
 check((await mcp(token)).status() === 200, "turning it back on restores them");
 await owner.goto(base + "/admin/ai");
 await owner.getByRole("button", { name: /Revoke Admin e2e/ }).click();
-await owner.waitForTimeout(600);
+await owner.getByRole("button", { name: /Revoke Admin e2e/ }).waitFor({ state: "detached", timeout: 15_000 });
 check((await mcp(token)).status() === 401, "owner revokes a token from AI access");
 
 // Courses: transfer a new course to the member, then remove the member (work moves back).

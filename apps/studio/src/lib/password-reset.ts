@@ -5,6 +5,7 @@ import { hashPassword, revokeSessions } from "./auth";
 import { prisma } from "./db";
 import { emailConfigured, mailer } from "./notify";
 import { orgSettings } from "./org";
+import { passwordAllowed } from "./sso";
 
 /**
  * "Forgot password?": a member asks for a link by email, then chooses a new password. The link works once and
@@ -31,6 +32,8 @@ export async function requestPasswordReset(rawEmail: string, ip: string): Promis
   if (byIp >= 10) throw new Error("Too many requests from your network. Try again in an hour.");
   if (!user || user.disabledAt) return;
   const org = await orgSettings();
+  // Members who sign in with SSO only don't get a password to reset (silently, like an unknown address).
+  if (!passwordAllowed(org, user.role)) return;
   if ((await prisma.passwordReset.count({ where: { userId: user.id, createdAt: { gt: hour } } })) >= 3) return;
   const token = randomBytes(32).toString("base64url");
   await prisma.passwordReset.create({ data: { userId: user.id, tokenHash: sha(token), expiresAt: new Date(Date.now() + TTL_MS), ip } });

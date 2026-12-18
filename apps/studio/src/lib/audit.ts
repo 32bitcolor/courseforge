@@ -23,7 +23,8 @@ export type AuditAction =
   | "library-bank.created" | "library-bank.updated" | "library-bank.deleted"
   | "brand-kit.saved" | "brand-kit.deleted"
   | "capture.profile-saved" | "capture.profile-deleted" | "capture.taken" | "capture.pages-found" | "capture.crawl-started" | "images.deleted" | "images.folder-deleted" | "course.images-signed-off"
-  | "settings.changed" | "account.updated";
+  | "settings.changed" | "account.updated"
+  | "auth.sso-failed" | "sso.settings-changed" | "scim.token-created" | "scim.token-revoked" | "oauth-client.created" | "oauth-client.deleted";
 
 export const AUDIT_LABELS: Record<AuditAction, string> = {
   "storyline.uploaded": "Uploaded Storyline content",
@@ -111,6 +112,12 @@ export const AUDIT_LABELS: Record<AuditAction, string> = {
   "brand-kit.deleted": "Deleted a brand kit",
   "settings.changed": "Changed organisation settings",
   "account.updated": "Updated their profile",
+  "auth.sso-failed": "Single sign-on was refused",
+  "sso.settings-changed": "Changed single sign-on settings",
+  "scim.token-created": "Created a SCIM provisioning token",
+  "scim.token-revoked": "Revoked the SCIM provisioning token",
+  "oauth-client.created": "Added a gateway client (OAuth)",
+  "oauth-client.deleted": "Removed a gateway client (OAuth)",
 };
 
 export async function clientIp(): Promise<string> {

@@ -1,4 +1,4 @@
-import { Bot, BookOpen, Camera, GraduationCap, LayoutDashboard, ScrollText, Server, Settings2, Users } from "lucide-react";
+import { Bot, BookOpen, Camera, GraduationCap, KeyRound, LayoutDashboard, ScrollText, Server, Settings2, Users } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -8,6 +8,7 @@ const NAV = [
   { id: "overview", href: "/admin", label: "Overview", icon: LayoutDashboard },
   { id: "members", href: "/admin/members", label: "Members", icon: Users },
   { id: "courses", href: "/admin/courses", label: "Courses", icon: BookOpen },
+  { id: "sso", href: "/admin/sso", label: "Single sign-on", icon: KeyRound },
   { id: "ai", href: "/admin/ai", label: "AI access", icon: Bot },
   { id: "lti", href: "/admin/lti", label: "LMS connections", icon: GraduationCap },
   { id: "capture", href: "/admin/capture", label: "Screen capture", icon: Camera },

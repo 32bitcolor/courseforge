@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { revokeTokenAction } from "@/app/actions";
 import { AdminShell, ago } from "@/components/admin/AdminShell";
+import { LtiUrl } from "@/components/admin/LtiForms";
+import { GatewayClientForm } from "@/components/admin/SsoForms";
+import { PUBLIC_URL } from "@/lib/mcp/server";
+import { deleteGatewayClientAction } from "../sso-actions";
 import { requireOwner } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { orgSettings } from "@/lib/org";
@@ -10,13 +14,14 @@ export const metadata = { title: "AI access · Admin" };
 export default async function AiAdmin() {
   const user = await requireOwner();
   const now = new Date();
-  const [org, tokens] = await Promise.all([
+  const [org, tokens, gateways] = await Promise.all([
     orgSettings(),
     prisma.apiToken.findMany({
       where: { kind: { not: "REFRESH" }, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
       orderBy: [{ lastUsedAt: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }],
       include: { user: { select: { name: true, email: true, role: true, disabledAt: true } }, client: { select: { name: true } } },
     }),
+    prisma.oAuthClient.findMany({ where: { secretHash: { not: null } }, orderBy: { createdAt: "asc" }, select: { id: true, name: true, redirectUris: true, createdAt: true } }),
   ]);
   // One row per OAuth connection (its short-lived access tokens collapse into one).
   const seen = new Set<string>();
@@ -89,6 +94,38 @@ export default async function AiAdmin() {
           </tbody>
         </table>
       </div>
+      <div className="card p-5">
+        <h2 className="text-[15px] font-semibold">MCP gateways</h2>
+        <p className="mt-1 text-sm text-ink-2">
+          Gateways such as JumpCloud’s AI Gateway put CourseForge behind your identity provider: people connect their AI client to the gateway, and the gateway connects to CourseForge as each of them. Use this server URL; the gateway finds the OAuth endpoints itself, or registers a client of its own if it can.
+        </p>
+        <div className="mt-3">
+          <LtiUrl label="MCP server URL" value={`${PUBLIC_URL}/mcp`} />
+          <LtiUrl label="Authorization URL" value={`${PUBLIC_URL}/oauth/authorize`} />
+          <LtiUrl label="Token URL" value={`${PUBLIC_URL}/oauth/token`} />
+        </div>
+        {gateways.length > 0 && (
+          <ul className="mt-4 divide-y divide-line rounded-lg border border-line">
+            {gateways.map((c) => (
+              <li key={c.id} className="flex flex-wrap items-center gap-3 px-3 py-2.5 text-sm">
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium">{c.name}</p>
+                  <p className="truncate text-[12px] text-ink-3">
+                    Client ID <span className="font-mono">{c.id}</span> · added {ago(c.createdAt)} · {c.redirectUris.join(", ")}
+                  </p>
+                </div>
+                <form action={deleteGatewayClientAction}>
+                  <input type="hidden" name="id" value={c.id} />
+                  <button className="btn-ghost h-8 px-2.5 text-[12.5px] text-red-700 hover:bg-red-50" aria-label={`Remove ${c.name}`}>
+                    Remove
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <GatewayClientForm />
     </AdminShell>
   );
 }

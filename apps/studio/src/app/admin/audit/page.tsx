@@ -100,7 +100,8 @@ export default async function AuditAdmin({ searchParams }: { searchParams: Promi
         </div>
         <button className="btn-ghost h-10 border border-line px-3">Filter</button>
       </form>
-      <div className="card overflow-x-auto">
+      {/* Focusable: long entries can make the table scroll sideways, and keyboard users must be able to scroll it. */}
+      <div className="card overflow-x-auto" tabIndex={0} role="region" aria-label="Audit log entries">
         <table className="w-full text-sm">
           <caption className="sr-only">Audit events</caption>
           <thead className="border-b border-line bg-canvas text-left text-[12px] font-semibold text-ink-2">

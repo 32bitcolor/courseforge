@@ -23,7 +23,7 @@ const withParams = (uri: string, params: Record<string, string>) => {
 export async function approveAction(form: FormData) {
   const user = await requireUser();
   const { client, redirectUri, state, challenge } = await validated(form);
-  if (!challenge) throw new Error("Missing PKCE code_challenge.");
+  if (!challenge && !client.secretHash) throw new Error("Missing PKCE code_challenge.");
   const code = newCode();
   await prisma.oAuthCode.create({ data: { codeHash: sha256(code), clientId: client.id, userId: user.id, redirectUri, codeChallenge: challenge, expiresAt: new Date(Date.now() + CODE_TTL_MS) } });
   redirect(withParams(redirectUri, { code, state }));

@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // Cheap gate: no session cookie → sign in. Real verification happens in the
 // pages and actions (currentUser/requireUser), never only here.
-const PUBLIC = ["/api/lti/", "/login", "/setup", "/api/health", "/review/", "/api/review/", "/api/file-review/", "/api/live/", "/help", "/signup", "/api/internal/", "/forgot", "/reset/", "/s/", "/join", "/api/join/"];
+const PUBLIC = ["/api/lti/", "/login", "/setup", "/api/health", "/review/", "/api/review/", "/api/file-review/", "/api/live/", "/help", "/signup", "/api/internal/", "/forgot", "/reset/", "/s/", "/join", "/api/join/", "/auth/sso/"];
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -16,4 +16,4 @@ export function proxy(req: NextRequest) {
   return NextResponse.next({ request: { headers: h } });
 }
 
-export const config = { matcher: ["/((?!_next/|favicon|icon|fonts/|golden/|assets/|storyline/|api/assets|api/storyline|api/brand/import|api/import|api/sources|api/file-reviews|pdf\\.worker\\.min\\.mjs|mcp|oauth|\\.well-known|demo/).*)"] };
+export const config = { matcher: ["/((?!_next/|favicon|icon|fonts/|golden/|assets/|storyline/|api/assets|api/storyline|api/brand/import|api/import|api/sources|api/file-reviews|pdf\\.worker\\.min\\.mjs|mcp|oauth|scim|\\.well-known|demo/).*)"] };

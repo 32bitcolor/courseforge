@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import { prisma } from "@/lib/db";
 import { ACCESS_TTL, CORS, REFRESH_TTL, json, oauthError, pkceS256, sha256 } from "@/lib/oauth";
 import { hashToken, issueToken } from "@/lib/tokens";
@@ -18,9 +19,23 @@ async function tokens(userId: string, clientId: string, name: string) {
 export async function POST(req: Request) {
   const p = await params(req);
   const grant = p.get("grant_type");
-  const clientId = p.get("client_id") ?? "";
+  // Client authentication: client_secret_basic (Authorization header) or client_secret_post, for clients an owner
+  // created with a secret (an MCP gateway such as JumpCloud's); public clients (dynamic registration) send only client_id.
+  const basic = /^Basic\s+(.+)$/i.exec(req.headers.get("authorization") ?? "")?.[1];
+  let [basicId, basicSecret] = ["", ""];
+  if (basic) {
+    const raw = Buffer.from(basic, "base64").toString("utf8");
+    const i = raw.indexOf(":");
+    [basicId, basicSecret] = i < 0 ? [raw, ""] : [decodeURIComponent(raw.slice(0, i)), decodeURIComponent(raw.slice(i + 1))];
+  }
+  const clientId = basicId || p.get("client_id") || "";
+  const secret = basicSecret || p.get("client_secret") || "";
   const client = clientId ? await prisma.oAuthClient.findUnique({ where: { id: clientId } }) : null;
   if (!client) return oauthError("invalid_client", "Unknown client_id.", 401);
+  if (client.secretHash) {
+    const a = Buffer.from(sha256(secret)), b = Buffer.from(client.secretHash);
+    if (!secret || a.length !== b.length || !timingSafeEqual(a, b)) return oauthError("invalid_client", "The client secret is missing or wrong.", 401);
+  }
 
   if (grant === "authorization_code") {
     const code = p.get("code") ?? "";
@@ -29,7 +44,8 @@ export async function POST(req: Request) {
     if (row) await prisma.oAuthCode.delete({ where: { codeHash: row.codeHash } }); // single use
     if (!row || row.clientId !== client.id || row.expiresAt < new Date()) return oauthError("invalid_grant", "The authorization code is invalid or expired.");
     if (row.redirectUri !== p.get("redirect_uri")) return oauthError("invalid_grant", "redirect_uri doesn't match the authorization request.");
-    if (!verifier || pkceS256(verifier) !== row.codeChallenge) return oauthError("invalid_grant", "PKCE verification failed.");
+    // PKCE is required of public clients; a confidential client that started with a challenge must finish it too.
+    if ((row.codeChallenge || !client.secretHash) && (!verifier || pkceS256(verifier) !== row.codeChallenge)) return oauthError("invalid_grant", "PKCE verification failed.");
     return tokens(row.userId, client.id, client.name);
   }
 
