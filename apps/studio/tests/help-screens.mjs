@@ -357,6 +357,25 @@ await shot("admin-settings");
 await page.goto(base + "/admin/audit");
 await shot("admin-audit");
 
+// Format presets and block defaults (help: format-presets). Nothing is saved: the quote
+// default exists only on screen, so any leave-page prompt is accepted.
+{
+  const accept = (d) => d.accept().catch(() => {});
+  page.on("dialog", accept);
+  await page.goto(base + "/brand/presets");
+  await page.getByRole("tabpanel").waitFor();
+  await page.waitForTimeout(800);
+  await shot("format-presets");
+  const defaults = page.locator("section").filter({ has: page.getByRole("heading", { name: "Block defaults", exact: true }) });
+  await defaults.getByLabel("Block type to set defaults for").selectOption({ label: "Quote" });
+  await defaults.getByRole("button", { name: "Add", exact: true }).click();
+  await defaults.locator("select").first().selectOption("large");
+  await defaults.scrollIntoViewIfNeeded();
+  await shotOf("block-defaults", defaults, 16);
+  await page.goto(base + "/");
+  page.off("dialog", accept);
+}
+
 // File review: a PDF shared on its own, with pinned comments (help: file-review).
 {
   const { readFile } = await import("node:fs/promises");
