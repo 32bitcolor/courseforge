@@ -6,6 +6,7 @@ import { randomBytes, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { cache } from "react";
 import type { Role } from "@/generated/prisma/client";
+import { clientIpFrom } from "./client-ip";
 import { prisma } from "./db";
 import { orgSettings } from "./org";
 
@@ -41,7 +42,7 @@ export async function startSession(userId: string) {
     data: {
       userId,
       userAgent: (h.get("user-agent") ?? "").slice(0, 300),
-      ip: (h.get("cf-connecting-ip") ?? h.get("x-forwarded-for")?.split(",")[0] ?? "").trim().slice(0, 64),
+      ip: clientIpFrom(h),
       expiresAt: new Date(Date.now() + days * 86_400_000),
     },
   });

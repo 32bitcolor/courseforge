@@ -47,6 +47,9 @@ services:
       INTERNAL_SECRET: ${INTERNAL_SECRET:?set in .env}
       COLLAB_INTERNAL_URL: ws://collab:3200
       RENDERER_URL: http://renderer:3300
+      # Proxies in front of the studio whose X-Forwarded-For entries are skipped when finding the visitor's address.
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-private}
+      TRUST_CF_CONNECTING_IP: ${TRUST_CF_CONNECTING_IP:-}
       # Optional AI voices for block narration (any OpenAI-compatible /audio/speech endpoint).
       TTS_BASE_URL: ${TTS_BASE_URL:-}
       TTS_API_KEY: ${TTS_API_KEY:-}
@@ -72,6 +75,8 @@ services:
     init: true
     shm_size: 512mb
     environment:
+      # Chromium's sandbox: auto (use it where the container allows), on (required) or off.
+      CHROMIUM_SANDBOX: ${CHROMIUM_SANDBOX:-auto}
       INTERNAL_SECRET: ${INTERNAL_SECRET}
       # The edge serves the player at /demo and course media at /assets and /golden on one internal origin.
       PLAYER_URL: http://edge/demo/index.html

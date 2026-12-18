@@ -38,7 +38,7 @@ The installer checks the requirements, generates the secrets, downloads and star
 | `--version TAG` | A specific release instead of the latest. |
 | `--source PATH` | Build from a CourseForge checkout instead of downloading images. |
 
-**Behind your own HTTPS proxy** (a load balancer, nginx, Traefik or a Cloudflare Tunnel): pass the public address and a free local port, then point the proxy at that port. For example `--url https://courses.example.com --port 8080`. The proxy must pass websockets through for `/collab`.
+**Behind your own HTTPS proxy** (a load balancer, nginx, Traefik or a Cloudflare Tunnel): pass the public address and a free local port, then point the proxy at that port. For example `--url https://courses.example.com --port 8080`. The proxy must pass websockets through for `/collab`. CourseForge takes visitors' addresses from the proxy's `X-Forwarded-For`; a proxy on a private network (a cloud load balancer, a tunnel, nginx on the same machine) is trusted by default, and one with a public address needs listing in `TRUSTED_PROXIES`.
 
 ## First run
 
@@ -84,6 +84,9 @@ Settings live in `/opt/courseforge/.env`. Run `docker compose up -d` in that fol
 | `SETUP_TOKEN` | Protects the first-run setup page. |
 | `TTS_BASE_URL`, `TTS_API_KEY`, `TTS_MODEL`, `TTS_VOICES` | Optional. AI voices for [block narration](/help/narration): the address of any OpenAI-compatible text-to-speech API (such as `https://api.openai.com/v1`, or a self-hosted Kokoro, Piper or LocalAI server), its key if it needs one, the model (default `tts-1`) and the voices to offer, comma-separated. Leave `TTS_BASE_URL` empty to turn AI voices off. |
 | `SMTP_URL`, `MAIL_FROM` | Optional. Email notifications: your mail provider's SMTP address with its sign-in, like `smtps://user:password@smtp.example.com:465` (`smtp://…:587` for STARTTLS), and the sender, like `CourseForge <courseforge@example.com>`. With [Resend](https://resend.com): `smtps://resend:<API key>@smtp.resend.com:465`, sending from a domain verified in Resend. Owners turn email on or off in **Admin → Settings → Notifications**. |
+| `TRUSTED_PROXIES` | Optional. The proxies in front of CourseForge (load balancers, tunnels) whose `X-Forwarded-For` entries are skipped when the studio works out a visitor's address for sign-in limits, sessions and the audit log: comma-separated addresses or ranges such as `203.0.113.0/24`, or `private` (the default) for private networks. The address a visitor writes into the header themselves is never used. |
+| `TRUST_CF_CONNECTING_IP` | Optional. Set to `1` only when nothing but Cloudflare can reach the server, to take the visitor's address from Cloudflare's `CF-Connecting-IP` header. |
+| `CHROMIUM_SANDBOX` | Optional. The renderer's browser sandbox: `auto` (the default) uses it where the container allows and logs `Chromium sandbox off` when it can't, `on` refuses to run without it, `off` never tries. |
 | `POSTGRES_PASSWORD`, `SESSION_SECRET`, `COLLAB_SECRET`, `INTERNAL_SECRET` | Generated secrets. Don't change them on a running installation: changing `SESSION_SECRET` signs everyone out and breaks existing review links and live packages. |
 
 Organisation-wide policies (such as AI assistant access and review-link rules) are set in the studio under **Admin → Settings**.

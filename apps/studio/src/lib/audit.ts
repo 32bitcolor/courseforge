@@ -1,5 +1,6 @@
 import "server-only";
 import { headers } from "next/headers";
+import { clientIpFrom } from "./client-ip";
 import { prisma } from "./db";
 
 /** Things owners can see in the audit log. */
@@ -123,7 +124,7 @@ export const AUDIT_LABELS: Record<AuditAction, string> = {
 export async function clientIp(): Promise<string> {
   try {
     const h = await headers();
-    return (h.get("cf-connecting-ip") ?? h.get("x-forwarded-for")?.split(",")[0] ?? h.get("x-real-ip") ?? "").trim().slice(0, 64);
+    return clientIpFrom(h);
   } catch {
     return "";
   }

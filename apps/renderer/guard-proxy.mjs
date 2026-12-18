@@ -10,9 +10,14 @@ import { createServer, request as httpRequest } from "node:http";
 import { connect, isIP } from "node:net";
 import { isPrivate } from "./private-ip.mjs";
 
-/** The one public address to connect to for host, or an error if it is (or resolves to) a private one. */
-export async function vettedAddress(host) {
+/**
+ * The one public address to connect to for host, or an error if it is (or resolves to) a private one.
+ * `trusted` skips the check (the renderer's own player origin, which is internal by design).
+ */
+export async function vettedAddress(host, trusted = false) {
   const h = String(host).replace(/^\[|\]$/g, "");
+  // Connect by name and let Node pick the address family (localhost may answer ::1 and 127.0.0.1).
+  if (trusted) return { address: h, family: isIP(h) || undefined };
   if (isIP(h)) {
     if (isPrivate(h)) throw new Error("private address");
     return { address: h, family: isIP(h) };
@@ -28,11 +33,17 @@ const refuse = (res) => {
   res.end("CourseForge renderer: that address isn't public.");
 };
 
-let started;
+const started = new Map();
+const hostKey = (host, port) => `${String(host).replace(/^\[|\]$/g, "").toLowerCase()}:${port}`;
 
-/** Start the proxy once; resolves to its URL (http://127.0.0.1:<port>). */
-export function guardProxy() {
-  return (started ??= new Promise((resolve, reject) => {
+/**
+ * Start a proxy once per allow list; resolves to its URL (http://127.0.0.1:<port>). `allow` lists exact
+ * "host:port" origins that may be private (the preview renderer's player); everything else must be public.
+ */
+export function guardProxy({ allow = [] } = {}) {
+  const allowed = new Set(allow.map((a) => a.toLowerCase()));
+  const key = [...allowed].sort().join(",");
+  if (!started.has(key)) started.set(key, new Promise((resolve, reject) => {
     const server = createServer(async (req, res) => {
       // Plain http: the request line carries an absolute URL.
       let url;
@@ -44,7 +55,7 @@ export function guardProxy() {
       if (url.protocol !== "http:") return refuse(res);
       let to;
       try {
-        to = await vettedAddress(url.hostname);
+        to = await vettedAddress(url.hostname, allowed.has(hostKey(url.hostname, url.port || 80)));
       } catch {
         return refuse(res);
       }
@@ -65,7 +76,7 @@ export function guardProxy() {
       let to;
       try {
         if (!m) throw new Error("bad target");
-        to = await vettedAddress(m[1]);
+        to = await vettedAddress(m[1], allowed.has(hostKey(m[1], m[2])));
       } catch {
         return socket.end("HTTP/1.1 403 Forbidden\r\nconnection: close\r\n\r\n");
       }
@@ -82,6 +93,7 @@ export function guardProxy() {
     // Loopback only: nothing else can use it.
     server.listen(0, "127.0.0.1", () => resolve(`http://127.0.0.1:${server.address().port}`));
   }));
+  return started.get(key);
 }
 
 /** Playwright context options that send everything through the proxy (loopback included: Chromium skips the proxy for it by default). */

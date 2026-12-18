@@ -11,6 +11,7 @@ import { createServer } from "node:http";
 import { chromium } from "playwright-core";
 import { scrape } from "./scrape.mjs";
 import { capture, discover, discoveryProgress, inspect } from "./capture.mjs";
+import { guardProxy } from "./guard-proxy.mjs";
 
 const PORT = Number(process.env.PORT ?? 3300);
 const PLAYER_URL = process.env.PLAYER_URL ?? "http://localhost:3100/demo/index.html";
@@ -21,12 +22,47 @@ const DEVICES = {
   mobile: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1.5, section: 2400 },
 };
 
+// Development and tests only (as for captures): let previews reach private addresses.
+const ALLOW_PRIVATE = process.env.CAPTURE_ALLOW_PRIVATE === "1";
+// Chromium's own sandbox: "auto" (default) uses it where the container allows and says so in the log when it
+// can't; "on" refuses to run without it; "off" never tries.
+const SANDBOX = (process.env.CHROMIUM_SANDBOX ?? "auto").toLowerCase();
+const ARGS = ["--disable-dev-shm-usage", "--force-webrtc-ip-handling-policy=disable_non_proxied_udp"];
+
+async function launch() {
+  if (SANDBOX !== "off") {
+    try {
+      const b = await chromium.launch({ args: ARGS, chromiumSandbox: true });
+      console.log("renderer: Chromium sandbox on");
+      return b;
+    } catch (e) {
+      if (SANDBOX === "on") throw e;
+      console.warn(`renderer: Chromium sandbox unavailable, running without it (${String(e?.message ?? e).split("\n")[0].slice(0, 200)}). Set CHROMIUM_SANDBOX=off to skip the attempt, or allow it with the container's seccomp profile.`);
+    }
+  }
+  console.log("renderer: Chromium sandbox off");
+  return chromium.launch({ args: ARGS, chromiumSandbox: false });
+}
+
 let browser;
-const getBrowser = async () => (browser?.isConnected() ? browser : (browser = await chromium.launch({ args: ["--disable-dev-shm-usage", "--force-webrtc-ip-handling-policy=disable_non_proxied_udp"] })));
+const getBrowser = async () => (browser?.isConnected() ? browser : (browser = await launch()));
+
+/**
+ * Previews and PDFs go through the guard proxy like scrapes and captures. Only the player's own origin
+ * (PLAYER_URL, which also serves course media) may be internal; anything else a course points at (image
+ * addresses, embeds, code blocks) must be public, so a course can't make the renderer fetch, and screenshot,
+ * private addresses such as the cloud metadata service or other machines on the network.
+ */
+async function playerContextOptions() {
+  if (ALLOW_PRIVATE) return {};
+  const u = new URL(PLAYER_URL);
+  const origin = `${u.hostname.replace(/^\[|\]$/g, "")}:${u.port || (u.protocol === "https:" ? 443 : 80)}`;
+  return { proxy: { server: await guardProxy({ allow: [origin] }), bypass: "<-loopback>" } };
+}
 
 async function render({ course, lessonId, device = "desktop", section = 1 }) {
   const d = DEVICES[device] ?? DEVICES.desktop;
-  const ctx = await (await getBrowser()).newContext({ viewport: d.viewport, deviceScaleFactor: d.deviceScaleFactor, reducedMotion: "reduce" });
+  const ctx = await (await getBrowser()).newContext({ ...(await playerContextOptions()), viewport: d.viewport, deviceScaleFactor: d.deviceScaleFactor, reducedMotion: "reduce" });
   try {
     const page = await ctx.newPage();
     await page.goto(`${PLAYER_URL}?embed=1#/lesson/${encodeURIComponent(lessonId)}`, { waitUntil: "domcontentloaded", timeout: 20_000 });
@@ -68,7 +104,7 @@ async function render({ course, lessonId, device = "desktop", section = 1 }) {
 async function pdf({ course, format = "A4" }) {
   // A Training Deck prints one 16:9 slide per page (the player sets @page to the slide's size).
   const deck = course?.format === "deck";
-  const ctx = await (await getBrowser()).newContext({ viewport: deck ? { width: 1280, height: 720 } : { width: 1000, height: 1400 }, reducedMotion: "reduce" });
+  const ctx = await (await getBrowser()).newContext({ ...(await playerContextOptions()), viewport: deck ? { width: 1280, height: 720 } : { width: 1000, height: 1400 }, reducedMotion: "reduce" });
   try {
     const page = await ctx.newPage();
     await page.goto(`${PLAYER_URL}?embed=1&print=1`, { waitUntil: "domcontentloaded", timeout: 20_000 });

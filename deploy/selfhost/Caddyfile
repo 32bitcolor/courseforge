@@ -1,4 +1,13 @@
 # CourseForge edge. CF_SITE is your domain (HTTPS certificates are automatic) or ":80" for plain HTTP.
+{
+	servers {
+		# Keep the visitor's address that a load balancer or tunnel in a private network forwards in
+		# X-Forwarded-For. From anyone else the header is replaced with the address Caddy sees, so visitors
+		# can't choose the address the studio records and rate-limits on.
+		trusted_proxies static private_ranges
+	}
+}
+
 (courseforge) {
 	request_body {
 		max_size 100MB
