@@ -1,6 +1,6 @@
 import { AdminShell, ago } from "@/components/admin/AdminShell";
 import { LtiUrl } from "@/components/admin/LtiForms";
-import { ScimTokenButton, SsoSettingsForm } from "@/components/admin/SsoForms";
+import { PasswordSignInSwitch, ScimTokenButton, SsoSettingsForm } from "@/components/admin/SsoForms";
 import { requireOwner } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { orgSettings } from "@/lib/org";
@@ -36,6 +36,7 @@ export default async function SsoAdmin() {
         <p className="text-ink-2">{ssoMembers} {ssoMembers === 1 ? "member has" : "members have"} signed in with it</p>
         <p className="text-ink-2">{scimMembers} provisioned by SCIM</p>
       </div>
+      <PasswordSignInSwitch ownersOnly={org.ssoPasswordSignIn === "owners"} ssoOn={on} />
       <div className="card p-5">
         <h2 className="text-[15px] font-semibold">Details for your provider</h2>
         <p className="mt-1 text-sm text-ink-2">In JumpCloud’s OIDC app: the redirect URI goes in <b>Redirect URIs</b>, the login URL in <b>Login URL</b> (so the app’s tile in the User Portal signs people in), and the grant type is Authorization Code.</p>
@@ -55,7 +56,6 @@ export default async function SsoAdmin() {
           ssoButtonLabel: org.ssoButtonLabel,
           ssoAutoCreate: org.ssoAutoCreate,
           ssoDefaultRole: org.ssoDefaultRole,
-          ssoPasswordSignIn: org.ssoPasswordSignIn,
           ssoGroupsClaim: org.ssoGroupsClaim,
           groups: { OWNER: g.OWNER ?? [], EDITOR: g.EDITOR ?? [], VIEWER: g.VIEWER ?? [] },
         }}
@@ -63,7 +63,7 @@ export default async function SsoAdmin() {
       <div className="card p-5">
         <h2 className="text-[15px] font-semibold">Provisioning (SCIM 2.0)</h2>
         <p className="mt-1 text-sm text-ink-2">
-          Your provider creates members before their first sign-in, keeps names and emails up to date, and suspends people it removes (their courses stay). Groups it pushes set roles through the mapping above. In JumpCloud: the app’s <b>Identity Management</b> tab, SCIM 2.0, with this base URL and the token as a Bearer token.
+          Your provider creates members before their first sign-in, keeps names and emails up to date, and suspends people it removes (their courses stay). Groups it pushes set roles through the mapping above. In JumpCloud: the app’s <b>Provisioning</b> tab, SCIM API 2.0, with this base URL and the token as a Bearer token.
         </p>
         <div className="mt-3">
           <LtiUrl label="Base URL" value={SCIM_BASE} />

@@ -32,7 +32,7 @@ await signIn(owner, "owner@courseforge.local", "dev-password-123");
 await owner.waitForURL(base + "/");
 
 // Overview and every admin page are accessible.
-for (const [path, label] of [["/admin", "admin overview"], ["/admin/members", "members"], ["/admin/courses", "courses"], ["/admin/ai", "AI access"], ["/admin/audit", "audit log"], ["/admin/settings", "settings"]]) {
+for (const [path, label] of [["/admin", "admin overview"], ["/admin/members", "members"], ["/admin/courses", "courses"], ["/admin/ai", "AI access"], ["/admin/sso", "single sign-on"], ["/admin/audit", "audit log"], ["/admin/settings", "settings"]]) {
   await owner.goto(base + path);
   await owner.locator("h1").waitFor();
   await axe(owner, label);

@@ -23,7 +23,7 @@ The sign-in page now has a **Sign in with SSO** button (you can relabel it, e.g.
 
 - **New people**: with *Create an account the first time someone signs in* ticked, anyone your provider lets through gets an account, as an editor or viewer (your choice). Untick it to allow only people already added, by hand or by SCIM.
 - **Existing members** are matched by email on their first SSO sign-in, and from then on by their provider identity. A provider that says an address isn't verified can't take over an existing account.
-- **Passwords**: by default people can still sign in with a password too. Choose **Owners only** to make SSO the only way in for everyone else; owners keep a password so they can get in if the provider is down (the sign-in page links to it).
+- **Passwords**: by default people can still sign in with a password too. Turn on **Only owners can sign in with a password** (the switch at the top of Admin → Single sign-on; it saves straight away) to make SSO the only way in for everyone else. Owners keep a password so they can get in if the provider is down (the sign-in page links to it), and password resets are only sent to owners. The switch is available once single sign-on is on, and every change is in the audit log.
 - Suspended members can't sign in with SSO either.
 
 ## Roles from groups

@@ -1,8 +1,8 @@
 "use client";
 
 import { KeyRound, Plus } from "lucide-react";
-import { startTransition, useActionState } from "react";
-import { createGatewayClientAction, createScimTokenAction, saveSsoAction, type SsoState } from "@/app/admin/sso-actions";
+import { startTransition, useActionState, useOptimistic } from "react";
+import { createGatewayClientAction, createScimTokenAction, saveSsoAction, setPasswordSignInAction, type SsoState } from "@/app/admin/sso-actions";
 import { LtiUrl } from "./LtiForms";
 
 export type SsoValues = {
@@ -15,7 +15,6 @@ export type SsoValues = {
   ssoButtonLabel: string;
   ssoAutoCreate: boolean;
   ssoDefaultRole: string;
-  ssoPasswordSignIn: string;
   ssoGroupsClaim: string;
   groups: { OWNER: string[]; EDITOR: string[]; VIEWER: string[] };
 };
@@ -71,13 +70,6 @@ export function SsoSettingsForm({ v }: { v: SsoValues }) {
             <label className="label" htmlFor="sso-label">Button label</label>
             <input className="field" id="sso-label" name="ssoButtonLabel" defaultValue={v.ssoButtonLabel} placeholder="Sign in with JumpCloud" />
           </div>
-          <div>
-            <label className="label" htmlFor="sso-pw">Password sign-in</label>
-            <select className="field" id="sso-pw" name="ssoPasswordSignIn" defaultValue={v.ssoPasswordSignIn}>
-              <option value="everyone">Still allowed for everyone</option>
-              <option value="owners">Owners only (a way in if the provider is down)</option>
-            </select>
-          </div>
         </div>
         <div className="mt-4 space-y-2 text-sm">
           <label className="flex items-start gap-2">
@@ -128,6 +120,51 @@ export function SsoSettingsForm({ v }: { v: SsoValues }) {
       </div>
       <Err state={state} />
     </form>
+  );
+}
+
+/** Whether people other than owners may still use a password once single sign-on is on. Saves as soon as it's flipped. */
+export function PasswordSignInSwitch({ ownersOnly, ssoOn }: { ownersOnly: boolean; ssoOn: boolean }) {
+  const [state, action, pending] = useActionState<SsoState, boolean>((_, next) => setPasswordSignInAction(next), undefined);
+  const [on, setOn] = useOptimistic(ownersOnly && ssoOn);
+  return (
+    <div className="card p-5">
+      <label className="flex items-start justify-between gap-4">
+        <span>
+          <span className="block text-[15px] font-semibold">Only owners can sign in with a password</span>
+          <span className="mt-1 block text-sm text-ink-2">
+            {ssoOn
+              ? on
+                ? "Everyone else signs in with single sign-on; the password form is tucked behind a link for owners, so you can still get in if the provider is down. Password resets go to owners only."
+                : "Anyone with a password can still use it alongside single sign-on. Turn this on once single sign-on works, to make it the only way in for everyone but owners."
+              : "Available once single sign-on is on. Until then, everyone signs in with their password."}
+          </span>
+        </span>
+        <input
+          type="checkbox"
+          role="switch"
+          className="peer sr-only"
+          checked={on}
+          disabled={!ssoOn || pending}
+          onChange={(e) => {
+            const next = e.target.checked;
+            startTransition(() => {
+              setOn(next);
+              action(next);
+            });
+          }}
+        />
+        <span aria-hidden className={`relative mt-1 h-5 w-9 shrink-0 rounded-full transition peer-focus-visible:ring-4 peer-focus-visible:ring-accent/25 peer-disabled:opacity-50 ${on ? "bg-accent" : "bg-black/20"}`}>
+          <span className={`absolute top-0.5 size-4 rounded-full bg-white shadow transition-[left] ${on ? "left-[18px]" : "left-0.5"}`} />
+        </span>
+      </label>
+      {state?.saved && !pending && (
+        <p role="status" className="mt-2 text-[12.5px] text-emerald-800">
+          Saved.
+        </p>
+      )}
+      <Err state={state} />
+    </div>
   );
 }
 

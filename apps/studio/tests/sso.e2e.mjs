@@ -180,9 +180,16 @@ check((await db.query(`SELECT count(*)::int n FROM "AuditEvent" WHERE action='au
 
 /* ---- password sign-in for owners only --------------------------------------------------------------------- */
 await admin.goto(`${base}/admin/sso`);
-await admin.selectOption("#sso-pw", "owners");
-await admin.click("button:has-text('Save')");
+const pwSwitch = admin.getByRole("switch", { name: /Only owners can sign in with a password/ });
+check((await pwSwitch.isEnabled()) && !(await pwSwitch.isChecked()), "the password switch is available once SSO is on, and starts off");
+await pwSwitch.check({ force: true });
 await admin.getByRole("status").filter({ hasText: "Saved" }).waitFor({ timeout: 15_000 });
+check((await db.query(`SELECT "ssoPasswordSignIn" v FROM "OrgSettings"`)).rows[0].v === "owners", "flipping the switch saves owners-only straight away");
+check((await db.query(`SELECT count(*)::int n FROM "AuditEvent" WHERE action='sso.settings-changed' AND detail->>'passwordSignIn'='owners' AND at > now() - interval '5 minutes'`)).rows[0].n >= 1, "the change is in the audit log");
+await admin.reload();
+check(await admin.getByRole("switch", { name: /Only owners can sign in with a password/ }).isChecked(), "the switch stays on after a reload");
+const axeSso = await new AxeBuilder({ page: admin }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+check(axeSso.violations.length === 0, `axe: single sign-on, switch on${axeSso.violations.length ? ` → ${axeSso.violations.map((v) => v.id).join("; ")}` : ""}`);
 const lp = await newPage();
 await lp.goto(`${base}/login`);
 check(!(await lp.locator("#password").count()) && (await lp.getByRole("link", { name: "Sign in with a password" }).isVisible()), "with passwords for owners only, the form is tucked behind a link");

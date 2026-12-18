@@ -80,7 +80,6 @@ In **Admin → Single sign-on**:
 | **Client authentication** | Client secret post (JumpCloud) |
 | **Scopes** | `openid email profile` |
 | **Button label** | e.g. *Sign in with JumpCloud* |
-| **Password sign-in** | Leave *Still allowed for everyone* until you've tested |
 
 Tick **Single sign-on is on** and select **Save**. CourseForge checks that JumpCloud answers before it saves; *Saved.* means it did.
 
@@ -98,7 +97,7 @@ Removing someone from the group, or suspending them in JumpCloud, suspends them 
 
 In a private window, open CourseForge's sign-in page and select **Sign in with JumpCloud**, as a member of an assigned group. Or open the CourseForge tile in their JumpCloud User Portal. They should land in CourseForge with the role you expect.
 
-When that works, you can set **Password sign-in** to **Owners only**. Owners keep a password, so you can still get in if JumpCloud is down.
+When that works, turn on **Only owners can sign in with a password** at the top of Admin → Single sign-on. It saves as soon as you flip it. Owners keep a password, so you can still get in if JumpCloud is down; flip it off again at any time.
 
 ## 8. AI Gateway
 

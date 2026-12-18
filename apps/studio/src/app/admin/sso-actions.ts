@@ -10,7 +10,7 @@ import { sha256, validRedirect } from "@/lib/oauth";
 import { orgSettings, updateOrgSettings } from "@/lib/org";
 import { encrypt } from "@/lib/reviews";
 import { newScimToken, syncRoles } from "@/lib/scim";
-import { discover } from "@/lib/sso";
+import { discover, ssoConfigured } from "@/lib/sso";
 
 export type SsoState = { error?: string; saved?: boolean; token?: string; replaced?: boolean; client?: { id: string; secret: string; name: string } } | undefined;
 
@@ -47,14 +47,28 @@ export async function saveSsoAction(_: SsoState, form: FormData): Promise<SsoSta
     ssoButtonLabel: (f("ssoButtonLabel") || "Sign in with SSO").slice(0, 60),
     ssoAutoCreate: form.get("ssoAutoCreate") === "on",
     ssoDefaultRole: defaultRole,
-    ssoPasswordSignIn: f("ssoPasswordSignIn") === "owners" ? "owners" : "everyone",
     ssoGroupsClaim: (f("ssoGroupsClaim") || "groups").slice(0, 100),
     roleGroups,
   });
-  await audit(user, "sso.settings-changed", { type: "settings", label: "Single sign-on" }, { enabled, issuer, passwordSignIn: f("ssoPasswordSignIn") || "everyone" });
+  await audit(user, "sso.settings-changed", { type: "settings", label: "Single sign-on" }, { enabled, issuer });
   // New role mappings apply to provisioned groups straight away.
   const members = await prisma.user.findMany({ where: { scimGroups: { some: {} } }, select: { id: true } });
   await syncRoles(members.map((m) => m.id));
+  revalidatePath("/admin/sso");
+  revalidatePath("/login");
+  return { saved: true };
+}
+
+/** Owners only, or everyone, may still sign in with a password while single sign-on is on. Saved on its own, straight away. */
+export async function setPasswordSignInAction(ownersOnly: boolean): Promise<SsoState> {
+  const user = await requireOwner();
+  const org = await orgSettings();
+  if (ownersOnly && !ssoConfigured(org)) return { error: "Turn single sign-on on first: without it, everyone needs their password." };
+  const value = ownersOnly ? "owners" : "everyone";
+  if (org.ssoPasswordSignIn !== value) {
+    await updateOrgSettings({ ssoPasswordSignIn: value });
+    await audit(user, "sso.settings-changed", { type: "settings", label: "Single sign-on" }, { passwordSignIn: value });
+  }
   revalidatePath("/admin/sso");
   revalidatePath("/login");
   return { saved: true };
