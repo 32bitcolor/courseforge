@@ -8,7 +8,7 @@
 
 **Try it:** the demo course [*Meetings that matter*](https://courseforge.lanternbay.net/demo/tour/) · **Docs:** [the help centre](https://courseforge.lanternbay.net/help) (also built into every installation at `/help`) · **Install:** [one command](#install)
 
-> **Status: v1.4.0, open source.** Every feature in the plan is built and in production use. Single sign-on, SCIM provisioning and MCP gateways are on `main` and come in the next release. The code is public under MIT and AGPL-3.0 (see [Repository](#repository)). Issues and pull requests are welcome.
+> **Status: v1.5.0, open source.** Every feature in the plan is built and in production use, including single sign-on, SCIM provisioning and MCP gateways (set up and tested with JumpCloud). The code is public under MIT and AGPL-3.0 (see [Repository](#repository)). Issues and pull requests are welcome.
 
 ---
 
