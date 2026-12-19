@@ -143,6 +143,28 @@ A **training deck** is a course built as slides for presenting live: each block 
 - **Ask the room.** Turn a multiple-choice knowledge check into a live question: the audience joins on their phones with a code or QR code, with no account, and the results fill in on screen.
 - **Share** the deck as a PDF (one page per slide), a link or an LMS package. Import a PowerPoint as a deck. [More](docs/help/training-decks.md)
 
+<table>
+  <tr>
+    <td width="50%"><img src="docs/readme/deck-slide.jpg" alt="A training deck slide while presenting: a photo of a café table beside the heading 'Fewer meetings, better ones', with slide controls along the bottom." width="100%"></td>
+    <td width="50%"><img src="docs/readme/deck-presenter.jpg" alt="The presenter view: the current slide of statistics, the next slide, the speaker notes and a timer." width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Presenting a slide</sub></td>
+    <td align="center"><sub>Presenter view with notes</sub></td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td width="74%"><img src="docs/readme/deck-ask-the-room.jpg" alt="Ask the room on the shared screen: the live question with bars at 75%, 25% and 0%, a join address, a six-letter code, a QR code and four answers so far." width="100%"></td>
+    <td width="26%"><img src="docs/readme/deck-phone.jpg" alt="The same question on a phone, answered with 'The outcome we want' and the message that the answer was sent." width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Ask the room, on the shared screen</sub></td>
+    <td align="center"><sub>Answering on a phone</sub></td>
+  </tr>
+</table>
+
 ## Brand kits and the design system
 
 A **theme** sets fonts, colours, shapes and motion. A **brand kit** is your organisation's own theme. Import one from your website, a design-token or CSS/Tailwind file, or a design-skill package. CourseForge finds the colours and fonts, flags anything it guessed, and shows a sample course in the real player as you adjust it. Lock a kit, and courses can't drift off brand.
@@ -285,7 +307,7 @@ cd apps/player && npx playwright test   # axe accessibility gate (WCAG 2.2 AA)
 
 Requires Node 24+ and pnpm 11. See [Developing](docs/DEVELOPING.md) for adding blocks and the quality gates, and [Architecture](docs/help/architecture.md) for how the pieces fit together. `node apps/studio/tests/perf.bench.mjs` benchmarks the server and editor against a production build.
 
-Studio screenshots in this README come from `node apps/studio/tests/help-screens.mjs` (the same ones the help centre uses). The player screenshots are of the public demo course (`node apps/studio/tests/readme-shots.mjs docs/readme`).
+Studio screenshots in this README come from `node apps/studio/tests/help-screens.mjs` (the same ones the help centre uses). The player screenshots are of the public demo course (`node apps/studio/tests/readme-shots.mjs docs/readme`), and the Training Deck ones come from a sample deck on a local stack (`node apps/studio/tests/readme-deck-shots.mjs docs/readme`).
 
 ## Contributing
 
